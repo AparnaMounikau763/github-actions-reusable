@@ -19,10 +19,20 @@ on:
         type: string
 
     secrets:
+
       DOCKER_USERNAME:
         required: true
 
       DOCKER_PASSWORD:
+        required: true
+
+      EC2_HOST:
+        required: true
+
+      EC2_USERNAME:
+        required: true
+
+      EC2_SSH_KEY:
         required: true
 
 jobs:
@@ -53,6 +63,25 @@ jobs:
       - name: Push Docker Image
         uses: AparnaMounikau763/github-actions-reusable/.github/actions/docker-push@main
         with:
+          docker-username: ${{ secrets.DOCKER_USERNAME }}
+          docker-password: ${{ secrets.DOCKER_PASSWORD }}
+          image-name: ${{ inputs.image-name }}
+          image-tag: ${{ inputs.image-tag }}
+
+  deploy:
+    name: Deploy to EC2
+
+    needs: ci
+
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Deploy Application
+        uses: AparnaMounikau763/github-actions-reusable/.github/actions/deploy-ec2@main
+        with:
+          host: ${{ secrets.EC2_HOST }}
+          username: ${{ secrets.EC2_USERNAME }}
+          ssh-key: ${{ secrets.EC2_SSH_KEY }}
           docker-username: ${{ secrets.DOCKER_USERNAME }}
           docker-password: ${{ secrets.DOCKER_PASSWORD }}
           image-name: ${{ inputs.image-name }}

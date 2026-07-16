@@ -1,0 +1,94 @@
+name: Deploy to EC2
+
+description: Deploy Docker container to EC2
+
+inputs:
+
+  host:
+    required: true
+
+  username:
+    required: true
+
+  ssh-key:
+    required: true
+
+  docker-username:
+    required: true
+
+  docker-password:
+    required: true
+
+  image-name:
+    required: true
+
+  image-tag:
+    required: true
+
+runs:
+  using: composite
+
+  steps:
+
+    - name: Deploy Application
+      uses: appleboy/ssh-action@v1.2.0
+
+      with:
+        host: ${{ inputs.host }}
+        username: ${{ inputs.username }}
+        key: ${{ inputs.ssh-key }}
+
+        script: |
+
+          set -e
+
+          echo "========== Updating Packages =========="
+          sudo apt-get update -y
+
+          echo "========== Installing Docker =========="
+
+          if ! command -v docker >/dev/null 2>&1
+          then
+              sudo apt-get install -y docker.io
+          fi
+
+          echo "========== Starting Docker =========="
+
+          sudo systemctl enable docker
+          sudo systemctl start docker
+
+          sudo usermod -aG docker $USER || true
+
+          echo "========== Docker Version =========="
+          docker --version
+
+          echo "========== Docker Login =========="
+
+          echo "${{ inputs.docker-password }}" | docker login \
+          -u "${{ inputs.docker-username }}" \
+          --password-stdin
+
+          echo "========== Pull Image =========="
+
+          docker pull \
+          ${{ inputs.image-name }}:${{ inputs.image-tag }}
+
+          echo "========== Remove Old Container =========="
+
+          docker stop flask-app || true
+
+          docker rm flask-app || true
+
+          echo "========== Run New Container =========="
+
+          docker run -d \
+          --name flask-app \
+          -p 5000:5000 \
+          --restart always \
+          ${{ inputs.image-name }}:${{ inputs.image-tag }}
+
+          echo "========== Running Containers =========="
+
+          docker ps
+
+          echo "========== Deployment Complete =========="
