@@ -1,0 +1,13 @@
+name: Setup Python
+
+description: Setup Python
+
+inputs:
+  python-version:
+    required: true
+
+runs:
+  using: composite
+  steps:
+    - shell: bash
+      run: echo "Setup Python"
