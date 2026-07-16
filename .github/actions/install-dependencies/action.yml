@@ -1,0 +1,17 @@
+name: Install Dependencies
+
+description: Install Python dependencies
+
+runs:
+  using: composite
+
+  steps:
+    - name: Upgrade pip
+      shell: bash
+      run: |
+        python -m pip install --upgrade pip
+
+    - name: Install Requirements
+      shell: bash
+      run: |
+        pip install -r requirements.txt

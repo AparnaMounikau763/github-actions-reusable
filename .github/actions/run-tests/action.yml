@@ -1,0 +1,12 @@
+name: Run Tests
+
+description: Execute pytest
+
+runs:
+  using: composite
+
+  steps:
+    - name: Run Unit Tests
+      shell: bash
+      run: |
+        pytest -v
