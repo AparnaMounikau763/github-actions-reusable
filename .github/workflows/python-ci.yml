@@ -2,17 +2,19 @@ name: Reusable Python CI
 
 on:
   workflow_call:
-
     inputs:
       python-version:
+        description: Python version
         required: true
         type: string
 
       image-name:
+        description: Docker image name
         required: true
         type: string
 
       image-tag:
+        description: Docker image tag
         required: true
         type: string
 
@@ -25,32 +27,31 @@ on:
 
 jobs:
   ci:
-
     runs-on: ubuntu-latest
 
     steps:
-      - name: Checkout Repository
+      - name: Checkout Application Repository
         uses: actions/checkout@v4
 
       - name: Setup Python
-        uses: ./.github/actions/setup-python
+        uses: AparnaMounikau763/github-actions-reusable/.github/actions/setup-python@main
         with:
           python-version: ${{ inputs.python-version }}
 
       - name: Install Dependencies
-        uses: ./.github/actions/install-dependencies
+        uses: AparnaMounikau763/github-actions-reusable/.github/actions/install-dependencies@main
 
       - name: Run Tests
-        uses: ./.github/actions/run-tests
+        uses: AparnaMounikau763/github-actions-reusable/.github/actions/run-tests@main
 
       - name: Build Docker Image
-        uses: ./.github/actions/docker-build
+        uses: AparnaMounikau763/github-actions-reusable/.github/actions/docker-build@main
         with:
           image-name: ${{ inputs.image-name }}
           image-tag: ${{ inputs.image-tag }}
 
       - name: Push Docker Image
-        uses: ./.github/actions/docker-push
+        uses: AparnaMounikau763/github-actions-reusable/.github/actions/docker-push@main
         with:
           docker-username: ${{ secrets.DOCKER_USERNAME }}
           docker-password: ${{ secrets.DOCKER_PASSWORD }}
